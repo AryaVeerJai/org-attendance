@@ -1,0 +1,18 @@
+.location-page {
+  padding: 20px;
+}
+
+.actions {
+  margin: 12px 0;
+}
+
+.distance {
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+
+.playback {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}

@@ -1,0 +1,327 @@
+/* styles/leaveCO.css — web Leave & C/O section, mirrors the mobile app layout.
+   Self-contained (lc- prefix). Light by default; dark palette applies when:
+     - the OS is in dark mode (prefers-color-scheme) and the page isn't forced light, or
+     - the page sets  data-theme="dark"  or a  .dark / .dark-mode  class on <html> or <body>.
+   If your app toggles dark mode some other way, add that selector to the
+   "forced dark" rule below — nothing else needs to change. */
+
+:root {
+  --lc-surface: #ffffff;
+  --lc-surface-hover: #f7faff;
+  --lc-text: #2c3e50;
+  --lc-muted: #666666;
+  --lc-border: #d5d9e0;
+  --lc-divider: #e3e5e8;
+  --lc-track: #f0f2f5;
+  --lc-segment-text: #444444;
+  --lc-accent-bg: #eef6ff;
+  --lc-primary: #007aff;
+  --lc-on-primary: #ffffff;
+  --lc-success: #4caf50;
+  --lc-danger: #c62828;
+  --lc-input-bg: #ffffff;
+  --lc-switch-off: #cfd4dc;
+  --lc-switch-on: #34c759;
+  --lc-shadow: rgba(0, 0, 0, 0.12);
+  --lc-overlay: rgba(0, 0, 0, 0.45);
+
+  --lc-pending-bg: #fff4d6;   --lc-pending-fg: #8a6100;
+  --lc-approved-bg: #dcf5e4;  --lc-approved-fg: #1b6e3a;
+  --lc-rejected-bg: #fde2e2;  --lc-rejected-fg: #a12222;
+  --lc-cancelled-bg: #eeeeee; --lc-cancelled-fg: #666666;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not(.light) {
+    color-scheme: dark;
+    --lc-surface: #1f2430;
+    --lc-surface-hover: #272d3a;
+    --lc-text: #e6e9ef;
+    --lc-muted: #9aa3b2;
+    --lc-border: #3a4252;
+    --lc-divider: #323949;
+    --lc-track: #2b3140;
+    --lc-segment-text: #c3c9d4;
+    --lc-accent-bg: #1c2a3f;
+    --lc-primary: #3b8cff;
+    --lc-danger: #ff6b6b;
+    --lc-input-bg: #171b24;
+    --lc-switch-off: #4a5264;
+    --lc-shadow: rgba(0, 0, 0, 0.5);
+    --lc-overlay: rgba(0, 0, 0, 0.65);
+
+    --lc-pending-bg: #3d3216;   --lc-pending-fg: #f5c76a;
+    --lc-approved-bg: #17382a;  --lc-approved-fg: #6fd69a;
+    --lc-rejected-bg: #402022;  --lc-rejected-fg: #ff8f8f;
+    --lc-cancelled-bg: #333a48; --lc-cancelled-fg: #aab2c0;
+  }
+}
+
+/* forced dark (app-level toggle) */
+:root[data-theme="dark"],
+:root.dark,
+:root.dark-mode,
+body[data-theme="dark"],
+body.dark,
+body.dark-mode {
+  color-scheme: dark;
+  --lc-surface: #1f2430;
+  --lc-surface-hover: #272d3a;
+  --lc-text: #e6e9ef;
+  --lc-muted: #9aa3b2;
+  --lc-border: #3a4252;
+  --lc-divider: #323949;
+  --lc-track: #2b3140;
+  --lc-segment-text: #c3c9d4;
+  --lc-accent-bg: #1c2a3f;
+  --lc-primary: #3b8cff;
+  --lc-danger: #ff6b6b;
+  --lc-input-bg: #171b24;
+  --lc-switch-off: #4a5264;
+  --lc-shadow: rgba(0, 0, 0, 0.5);
+  --lc-overlay: rgba(0, 0, 0, 0.65);
+
+  --lc-pending-bg: #3d3216;   --lc-pending-fg: #f5c76a;
+  --lc-approved-bg: #17382a;  --lc-approved-fg: #6fd69a;
+  --lc-rejected-bg: #402022;  --lc-rejected-fg: #ff8f8f;
+  --lc-cancelled-bg: #333a48; --lc-cancelled-fg: #aab2c0;
+}
+
+/* ------------------------------------------------------------------ */
+
+.lc-wrap { margin-top: 16px; text-align: left; }
+
+.lc-card,
+.lc-balance-item,
+.lc-action-btn {
+  background: var(--lc-surface);
+  border-radius: 10px;
+  box-shadow: 0 1px 3px var(--lc-shadow);
+}
+
+.lc-section-title {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--lc-text);
+}
+
+/* balances */
+.lc-balance-row { display: flex; gap: 8px; margin-bottom: 12px; }
+.lc-balance-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 4px;
+}
+.lc-balance-item.accent { background: var(--lc-accent-bg); }
+.lc-balance-value { font-size: 20px; font-weight: 700; color: var(--lc-text); }
+.lc-balance-label { font-size: 12px; color: var(--lc-muted); margin-top: 2px; }
+
+/* action buttons */
+.lc-action-row { display: flex; gap: 10px; }
+.lc-action-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px;
+  border: none;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--lc-text);
+  cursor: pointer;
+}
+.lc-action-btn:hover { background: var(--lc-surface-hover); }
+.lc-action-icon { font-size: 20px; line-height: 1; }
+
+/* recent requests */
+.lc-recent { margin-top: 12px; padding: 15px; }
+.lc-recent-title { margin: 0 0 6px; font-size: 15px; font-weight: 700; color: var(--lc-text); }
+.lc-recent-row {
+  display: flex;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--lc-divider);
+}
+.lc-recent-row:last-child { border-bottom: none; }
+.lc-recent-main { flex: 1; min-width: 0; }
+.lc-recent-label { margin: 0; font-size: 14px; font-weight: 500; color: var(--lc-text); }
+.lc-recent-date { margin: 2px 0 0; font-size: 12px; color: var(--lc-muted); }
+
+.lc-badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  text-transform: capitalize;
+  background: var(--lc-pending-bg);
+  color: var(--lc-pending-fg);
+}
+.lc-badge-approved { background: var(--lc-approved-bg); color: var(--lc-approved-fg); }
+.lc-badge-rejected { background: var(--lc-rejected-bg); color: var(--lc-rejected-fg); }
+.lc-badge-cancelled { background: var(--lc-cancelled-bg); color: var(--lc-cancelled-fg); }
+
+.lc-cancel-x {
+  margin-left: 8px;
+  border: none;
+  background: none;
+  color: var(--lc-danger);
+  font-size: 16px;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+/* sheet (bottom sheet on phones, centered dialog on larger screens) */
+.lc-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--lc-overlay);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 1000;
+}
+.lc-sheet {
+  background: var(--lc-surface);
+  color: var(--lc-text);
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 18px 18px 0 0;
+  padding: 16px;
+  box-sizing: border-box;
+}
+@media (min-width: 600px) {
+  .lc-overlay { align-items: center; padding: 16px; }
+  .lc-sheet { border-radius: 18px; }
+}
+
+.lc-sheet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.lc-sheet-header h5 { margin: 0; font-size: 18px; font-weight: 700; color: var(--lc-text); }
+.lc-close {
+  border: none;
+  background: none;
+  font-size: 18px;
+  color: var(--lc-muted);
+  cursor: pointer;
+}
+.lc-sheet-body { margin-top: 6px; }
+
+/* segmented control */
+.lc-segment { display: flex; background: var(--lc-track); border-radius: 10px; padding: 3px; }
+.lc-segment-btn {
+  flex: 1;
+  padding: 8px 4px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  color: var(--lc-segment-text);
+  cursor: pointer;
+}
+.lc-segment-btn.active { background: var(--lc-primary); color: var(--lc-on-primary); font-weight: 600; }
+
+/* fields */
+.lc-label {
+  display: block;
+  margin: 12px 0 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--lc-text);
+}
+.lc-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid var(--lc-border);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--lc-text);
+  background: var(--lc-input-bg);
+}
+.lc-input::placeholder { color: var(--lc-muted); opacity: 0.8; }
+.lc-input:disabled { opacity: 0.5; }
+.lc-textarea { min-height: 80px; resize: vertical; }
+
+.lc-date-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.lc-date-row.single { grid-template-columns: 1fr; }
+.lc-hint { margin: 8px 0 0; font-size: 12px; color: var(--lc-muted); }
+.lc-error { margin: 12px 0 0; font-size: 13px; color: var(--lc-danger); }
+
+/* half-day switch */
+.lc-switch-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--lc-text);
+}
+.lc-switch { position: relative; width: 46px; height: 26px; display: inline-block; }
+.lc-switch input { opacity: 0; width: 0; height: 0; }
+.lc-switch-track {
+  position: absolute;
+  inset: 0;
+  background: var(--lc-switch-off);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.lc-switch-track::before {
+  content: "";
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  left: 3px;
+  top: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.15s;
+}
+.lc-switch input:checked + .lc-switch-track { background: var(--lc-switch-on); }
+.lc-switch input:checked + .lc-switch-track::before { transform: translateX(20px); }
+
+/* hour chips */
+.lc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.lc-chip {
+  padding: 8px 14px;
+  border: 1px solid var(--lc-border);
+  border-radius: 999px;
+  background: var(--lc-surface);
+  font: inherit;
+  font-size: 13px;
+  color: var(--lc-segment-text);
+  cursor: pointer;
+}
+.lc-chip.active {
+  background: var(--lc-primary);
+  border-color: var(--lc-primary);
+  color: var(--lc-on-primary);
+  font-weight: 600;
+}
+
+/* footer */
+.lc-footer { display: flex; gap: 10px; margin: 18px 0 8px; }
+.lc-footer-btn {
+  flex: 1;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lc-footer-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.lc-cancel-btn { background: var(--lc-track); color: var(--lc-text); }
+.lc-submit-btn { background: var(--lc-success); color: #fff; font-weight: 700; }

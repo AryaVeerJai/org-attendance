@@ -1,0 +1,65 @@
+.employee-list {
+  background: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+}
+
+.employee-list h2 {
+  margin-bottom: 15px;
+  color: #333;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th,
+td {
+  padding: 12px;
+  text-align: left;
+}
+
+thead {
+  background: #f4f6f8;
+}
+
+tr {
+  border-bottom: 1px solid #eee;
+}
+
+/* tr:hover {
+  background: #fafafa;
+} */
+
+/* Status */
+.active {
+  color: green;
+  font-weight: 600;
+}
+
+.inactive {
+  color: red;
+  font-weight: 600;
+}
+
+/* Role */
+.role.admin {
+  color: #6f42c1;
+  font-weight: 600;
+}
+
+.role.employee {
+  color: #007bff;
+}
+
+/* States */
+.loading {
+  color: #666;
+}
+
+.error {
+  color: red;
+}

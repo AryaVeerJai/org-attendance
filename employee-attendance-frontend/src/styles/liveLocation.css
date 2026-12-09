@@ -1,0 +1,91 @@
+.live-location {
+  background: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+}
+
+.live-location h2 {
+  margin-bottom: 15px;
+}
+
+/* Stats */
+.stats {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.stat {
+  padding: 8px 14px;
+  border-radius: 20px;
+  background: #f4f6f8;
+  font-weight: 600;
+}
+
+.stat.online {
+  background: #e6f7ec;
+  color: #1e7e34;
+}
+
+.stat.offline {
+  background: #fdecea;
+  color: #c82333;
+}
+
+/* Table */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th,
+td {
+  padding: 12px;
+  text-align: left;
+}
+
+thead {
+  background: #f4f6f8;
+}
+
+tr {
+  border-bottom: 1px solid #eee;
+}
+
+/* tr:hover {
+  background: #fafafa;
+} */
+
+.emp-id {
+  font-size: 12px;
+  color: #888;
+}
+
+/* Badges */
+.badge {
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.badge.online {
+  background: #d4edda;
+  color: #155724;
+}
+
+.badge.offline {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+/* States */
+.loading {
+  color: #666;
+}
+
+.error {
+  color: red;
+}

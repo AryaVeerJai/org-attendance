@@ -1,0 +1,237 @@
+h1,h2,h3,h4,h5,h6,p {
+    margin: 0;
+    padding: 0;
+}
+
+/* ===== Base Layout ===== */
+
+.wa-page {
+  min-height: 100vh;
+  max-width: 450px;
+  margin: auto;
+  background: #f5f5f5;
+  display: flex;
+  flex-direction: column;
+}
+
+.wa-title {
+  padding: 12px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.wa-header {
+  padding: 15px;
+  background: #007aff;
+  color: white;
+}
+
+.wa-welcome {
+  font-size: 18px;
+  margin-top: 10px;
+  font-weight: bold;
+}
+
+.wa-status {
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+/* ===== Location ===== */
+
+.wa-location {
+  display: flex;
+  gap: 10px;
+  padding: 15px;
+  align-items: center;
+  background: white;
+  font-size: 12px;
+}
+
+/* ===== Main Section ===== */
+
+.wa-section {
+  background: #f2f2f7;
+  padding: 1px;
+  /* flex: 1; */
+}
+
+.wa-card {
+  margin: 10px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  padding: 10px;
+}
+
+.wa-card h5 {
+  margin: 0 0 6px 0;
+}
+
+.wa-card p {
+  font-size: 12px;
+  margin: 0;
+}
+
+/* .wa-card-header {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 6px;
+} */
+
+.wa-card-location {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 6px;
+}
+
+/* .wa-actions {
+  margin: 10px;
+} */
+.wa-clock-in-out{
+  padding-inline: 10px;
+  margin-top: 10px;
+}
+
+.wa-card textarea {
+  width: 100%;
+  height: 40px;
+  margin-top: 10px;
+  border-radius: 6px;
+  border: none;
+  padding: 6px;
+  box-sizing: border-box;
+  resize: none;
+  font-size: 12px;
+  background: #f2f2f7;
+}
+
+/* ===== Buttons ===== */
+
+.wa-btn {
+  width: 100%;
+  padding: 10px;
+  border-radius: 6px;
+  border: none;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.wa-btn-success {
+  background: #34c759;
+  color: white;
+}
+
+.wa-btn-danger {
+  background: #ff3b30;
+  color: white;
+}
+
+.wa-btn.disabled,
+.wa-btn:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+/* ===== Links Section ===== */
+
+.wa-links {
+  background: #f2f2f7;
+  padding-inline: 10px;
+  padding-top: 10px;
+}
+
+.wa-link-btn {
+  width: 100%;
+  text-align: left;
+  padding: 10px;
+  background: white;
+  border-radius: 6px;
+  border: none;
+  font-size: 14px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+}
+
+/* ===== Error ===== */
+
+.error {
+  color: red;
+  font-size: 14px;
+  text-align: center;
+  padding: 10px;
+}
+
+/* ========================================================= */
+/* 🌙 DARK MODE — auto from phone/system */
+/* ========================================================= */
+
+@media (prefers-color-scheme: dark) {
+  .wa-page {
+    background: #0f172a;
+  }
+
+  .wa-title {
+    color: #e5e7eb;
+  }
+
+  .wa-header {
+    background: #1d4ed8;
+    color: white;
+  }
+
+  .wa-location {
+    background: #111827;
+    color: #e5e7eb;
+  }
+
+  .wa-section {
+    background: #0b1220;
+  }
+
+  .wa-card {
+    background: #111827;
+    color: #e5e7eb;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+  }
+
+  .wa-card textarea {
+    background: #1f2937;
+    color: #e5e7eb;
+  }
+
+  .wa-card textarea::placeholder {
+    color: #9ca3af;
+  }
+
+  .wa-btn-success {
+    background: #22c55e;
+  }
+
+  .wa-btn-danger {
+    background: #ef4444;
+  }
+
+  .wa-btn.disabled,
+  .wa-btn:disabled {
+    background: #374151;
+  }
+
+  .wa-links {
+    background: #0b1220;
+  }
+
+  .wa-link-btn {
+    background: #111827;
+    color: #e5e7eb;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+  }
+
+  .error {
+    color: #f87171;
+  }
+}

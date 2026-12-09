@@ -1,0 +1,702 @@
+/* .profile-container {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.profile-wrapper {
+  max-width: 450px;
+  margin: auto;
+}
+
+.back-button-container {
+  padding: 12px 12px 0;
+}
+
+.back-button {
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  color: black;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  padding: 12px 12px;
+}
+
+.back-button:hover {
+  text-decoration: underline;
+}
+
+.back-button-text {
+  margin-left: 8px;
+}
+
+.loading-container,
+.error-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  padding: 20px;
+  text-align: center;
+}
+
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #007aff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.error-icon {
+  font-size: 64px;
+  margin-bottom: 20px;
+}
+
+.error-container h2 {
+  color: #2c3e50;
+  margin-bottom: 12px;
+}
+
+.error-container p {
+  color: #7f8c8d;
+  margin-bottom: 24px;
+}
+
+.retry-button {
+  padding: 12px 32px;
+  background-color: #007aff;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.retry-button:hover {
+  background-color: #0056cc;
+}
+
+.profile-header {
+  background: linear-gradient(135deg, #007aff, #0056cc);
+  padding: 25px 25px 40px;
+  text-align: center;
+  color: white;
+  border-bottom-left-radius: 20px;
+  border-bottom-right-radius: 20px;
+  box-shadow: 0 4px 12px rgba(0, 122, 255, 0.2);
+}
+
+.profile-image-container {
+  margin-bottom: 20px;
+}
+
+.profile-image {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  border: 4px solid white;
+  object-fit: cover;
+}
+
+.profile-image-placeholder {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background-color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  border: 4px solid white;
+}
+
+.profile-initials {
+  font-size: 32px;
+  font-weight: bold;
+  color: #007aff;
+}
+
+.profile-name {
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0 0 8px 0;
+  letter-spacing: 0.5px;
+}
+
+.profile-role {
+  font-size: 17px;
+  opacity: 0.95;
+  margin: 0 0 6px 0;
+  font-weight: 500;
+}
+
+.profile-department {
+  font-size: 15px;
+  opacity: 0.85;
+  margin: 0;
+  font-weight: 400;
+}
+
+.info-section {
+  background: white;
+  margin: 20px 16px;
+  padding: 24px;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.section-title {
+  font-size: 19px;
+  font-weight: 600;
+  color: #2c3e50;
+  margin: 0 0 20px 0;
+  padding-bottom: 14px;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.info-row:last-child {
+  margin-bottom: 0;
+}
+
+.info-content {
+  flex: 1;
+}
+
+.info-label {
+  display: block;
+  font-size: 13px;
+  color: #7f8c8d;
+  margin-bottom: 4px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.info-value {
+  font-size: 17px;
+  color: #2c3e50;
+  font-weight: 500;
+  margin: 0;
+}
+
+.actions-section {
+  background: white;
+  margin: 20px 16px;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.action-button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 20px 24px;
+  background: none;
+  border: none;
+  border-bottom: 1px solid #f5f5f5;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  text-align: left;
+}
+
+.action-button:hover {
+  background-color: #f9f9f9;
+}
+
+.action-button:last-child {
+  border-bottom: none;
+}
+
+.action-button-text {
+  margin-left: 8px;
+  flex: 1;
+  font-size: 16px;
+  color: #2c3e50;
+  font-weight: 500;
+}
+
+.logout-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(100% - 32px);
+  margin: 20px 16px;
+  padding: 18px;
+  background: linear-gradient(to right, #ff3b30, #ff6b6b);
+  border: none;
+  border-radius: 14px;
+  color: white;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 0 4px 12px rgba(255, 59, 48, 0.3);
+}
+
+.logout-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(255, 59, 48, 0.4);
+}
+
+.logout-button-disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.app-info {
+  text-align: center;
+  padding: 30px 20px 40px;
+  color: #95a5a6;
+}
+
+.app-info-text {
+  font-size: 14px;
+  margin: 0 0 8px 0;
+  font-weight: 500;
+}
+
+.app-info-subtext {
+  font-size: 12px;
+  margin: 0;
+  opacity: 0.8;
+}
+
+@media (max-width: 480px) {
+  .profile-name {
+    font-size: 22px;
+  }
+
+  .profile-role {
+    font-size: 15px;
+  }
+
+  .info-section,
+  .actions-section {
+    margin: 15px 12px;
+    padding: 20px;
+  }
+
+  .logout-button {
+    margin: 15px 12px;
+    padding: 16px;
+  }
+} */
+
+
+/* ================================
+   THEME VARIABLES (LIGHT DEFAULT)
+================================ */
+:root {
+  --bg-main: #f5f5f5;
+  --bg-card: #ffffff;
+  --bg-soft: #f9f9f9;
+
+  --text-primary: #2c3e50;
+  --text-secondary: #7f8c8d;
+  --text-muted: #95a5a6;
+
+  --brand-main: #007aff;
+  --brand-dark: #0056cc;
+
+  --danger-main: #ff3b30;
+  --danger-soft: #ff6b6b;
+
+  --border-soft: #f0f0f0;
+  --shadow-soft: rgba(0, 0, 0, 0.08);
+  --shadow-strong: rgba(0, 0, 0, 0.12);
+}
+
+/* ================================
+   DARK MODE OVERRIDES
+================================ */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-main: #0f1216;
+    --bg-card: #171b21;
+    --bg-soft: #1f242c;
+
+    --text-primary: #ecf0f1;
+    --text-secondary: #b0b6be;
+    --text-muted: #8a919a;
+
+    --brand-main: #4da3ff;
+    --brand-dark: #1f7ae0;
+
+    --danger-main: #ff5f57;
+    --danger-soft: #ff8780;
+
+    --border-soft: #2a3038;
+    --shadow-soft: rgba(0, 0, 0, 0.5);
+    --shadow-strong: rgba(0, 0, 0, 0.7);
+  }
+}
+
+/* ================================
+   BASE LAYOUT
+================================ */
+.profile-container {
+  min-height: 100vh;
+  background-color: var(--bg-main);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text-primary);
+}
+
+.profile-wrapper {
+  max-width: 450px;
+  margin: auto;
+}
+
+/* ================================
+   BACK BUTTON
+================================ */
+.back-button-container {
+  padding: 12px 12px 0;
+}
+
+.back-button {
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--text-primary);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  padding: 12px 12px;
+}
+
+.back-button:hover {
+  text-decoration: underline;
+}
+
+.back-button-text {
+  margin-left: 8px;
+}
+
+/* ================================
+   LOADING & ERROR
+================================ */
+.loading-container,
+.error-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  padding: 20px;
+  text-align: center;
+}
+
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid var(--border-soft);
+  border-top: 4px solid var(--brand-main);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.error-icon {
+  font-size: 64px;
+  margin-bottom: 20px;
+}
+
+.error-container h2 {
+  color: var(--text-primary);
+  margin-bottom: 12px;
+}
+
+.error-container p {
+  color: var(--text-secondary);
+  margin-bottom: 24px;
+}
+
+.retry-button {
+  padding: 12px 32px;
+  background-color: var(--brand-main);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.retry-button:hover {
+  background-color: var(--brand-dark);
+  transform: translateY(-1px);
+}
+
+/* ================================
+   PROFILE HEADER
+================================ */
+.profile-header {
+  background: linear-gradient(135deg, var(--brand-main), var(--brand-dark));
+  padding: 25px 25px 40px;
+  text-align: center;
+  color: white;
+  border-bottom-left-radius: 20px;
+  border-bottom-right-radius: 20px;
+  box-shadow: 0 4px 12px var(--shadow-strong);
+}
+
+.profile-image-container {
+  margin-bottom: 20px;
+}
+
+.profile-image {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  border: 4px solid white;
+  object-fit: cover;
+}
+
+.profile-image-placeholder {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background-color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  border: 4px solid white;
+}
+
+.profile-initials {
+  font-size: 32px;
+  font-weight: bold;
+  color: var(--brand-main);
+}
+
+.profile-name {
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0 0 8px 0;
+  letter-spacing: 0.5px;
+}
+
+.profile-role {
+  font-size: 17px;
+  opacity: 0.95;
+  margin: 0 0 6px 0;
+  font-weight: 500;
+}
+
+.profile-department {
+  font-size: 15px;
+  opacity: 0.85;
+  margin: 0;
+  font-weight: 400;
+}
+
+/* ================================
+   INFO SECTION
+================================ */
+.info-section {
+  background: var(--bg-card);
+  margin: 20px 16px;
+  padding: 24px;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px var(--shadow-soft);
+}
+
+.section-title {
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 20px 0;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--border-soft);
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.info-row:last-child {
+  margin-bottom: 0;
+}
+
+.info-content {
+  flex: 1;
+}
+
+.info-label {
+  display: block;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.info-value {
+  font-size: 17px;
+  color: var(--text-primary);
+  font-weight: 500;
+  margin: 0;
+}
+
+/* ================================
+   ACTIONS
+================================ */
+.actions-section {
+  background: var(--bg-card);
+  margin: 20px 16px;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px var(--shadow-soft);
+}
+
+.action-button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 20px 24px;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--border-soft);
+  cursor: pointer;
+  transition: background-color 0.2s;
+  text-align: left;
+  color: var(--text-primary);
+}
+
+.action-button:hover {
+  background-color: var(--bg-soft);
+}
+
+.action-button:last-child {
+  border-bottom: none;
+}
+
+.action-button-text {
+  margin-left: 8px;
+  flex: 1;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* ================================
+   LOGOUT BUTTON
+================================ */
+.logout-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(100% - 32px);
+  margin: 20px 16px;
+  padding: 18px;
+  background: linear-gradient(to right, var(--danger-main), var(--danger-soft));
+  border: none;
+  border-radius: 14px;
+  color: white;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 0 4px 12px rgba(255, 59, 48, 0.3);
+}
+
+.logout-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(255, 59, 48, 0.45);
+}
+
+.logout-button-disabled {
+  background: #666;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* ================================
+   APP INFO
+================================ */
+.app-info {
+  text-align: center;
+  padding: 30px 20px 40px;
+  color: var(--text-muted);
+}
+
+.app-info-text {
+  font-size: 14px;
+  margin: 0 0 8px 0;
+  font-weight: 500;
+}
+
+.app-info-subtext {
+  font-size: 12px;
+  margin: 0;
+  opacity: 0.8;
+}
+
+/* ================================
+   RESPONSIVE
+================================ */
+@media (max-width: 480px) {
+  .profile-name {
+    font-size: 22px;
+  }
+
+  .profile-role {
+    font-size: 15px;
+  }
+
+  .info-section,
+  .actions-section {
+    margin: 15px 12px;
+    padding: 20px;
+  }
+
+  .logout-button {
+    margin: 15px 12px;
+    padding: 16px;
+  }
+}
+
+.back-to-home-button {
+  background-color: transparent !important;
+  border: none !important;
+  cursor: pointer !important;
+  font-size: 16px !important;
+  color: var(--text-primary) !important;
+  display: flex !important;
+  align-items: center !important;
+  padding: 12px 12px !important;
+}

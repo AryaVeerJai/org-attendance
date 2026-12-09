@@ -1,0 +1,43 @@
+.settings-page {
+  padding: 20px;
+  max-width: 900px;
+  margin: auto;
+}
+
+.settings-form section {
+  margin-bottom: 25px;
+  padding: 15px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+
+.settings-form h2 {
+  margin-bottom: 10px;
+}
+
+.settings-form input[type="number"] {
+  width: 100%;
+  padding: 8px;
+  margin-bottom: 5px;
+}
+
+.settings-form label {
+  display: block;
+  margin-bottom: 8px;
+}
+
+button {
+  padding: 12px;
+  background: #007bff;
+  /* color: white; */
+  border: none;
+  cursor: pointer;
+}
+
+.info {
+  color: green;
+}
+
+.center {
+  text-align: center;
+}
