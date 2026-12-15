@@ -7,6 +7,7 @@ const { Parser } = require('json2csv');
 const fs = require('fs');
 const path = require('path');
 const bcrypt = require('bcryptjs');
+const { getNextEmployeeId } = require('../services/employeeId.service');
 
 // @desc    Get dashboard statistics
 // @route   GET /api/admin/dashboard/stats
@@ -259,7 +260,7 @@ exports.searchEmployees = async (req, res) => {
 // @access  Private/Admin
 exports.importEmployees = async (req, res) => {
   try {
-    const { employees: employeeData, format = 'json' } = req.body;
+    const { employees: employeeData } = req.body;
 
     if (!Array.isArray(employeeData)) {
       return res.status(400).json({
@@ -275,32 +276,43 @@ exports.importEmployees = async (req, res) => {
 
     for (const emp of employeeData) {
       try {
-        // Validate required fields
-        if (!emp.employeeId || !emp.email || !emp.name || !emp.department || !emp.position) {
+        // Employee ID is generated automatically.
+        if (
+          !emp.email ||
+          !emp.name ||
+          !emp.department ||
+          !emp.position
+        ) {
           throw new Error('Missing required fields');
         }
 
-        // Check if employee already exists
+        // Check duplicate email.
         const existing = await User.findOne({
-          $or: [{ employeeId: emp.employeeId }, { email: emp.email }],
+          email: emp.email,
         });
 
         if (existing) {
-          throw new Error(`Employee already exists: ${emp.employeeId}`);
+          throw new Error(`Employee already exists: ${emp.email}`);
         }
 
-        // Create new employee
+        // Generate the next employee ID.
+        const employeeId = await getNextEmployeeId();
+
+        // Create employee.
         const newEmployee = await User.create({
-          employeeId: emp.employeeId,
+          employeeId,
           email: emp.email,
-          password: emp.password || 'Default@123', // Default password
+          password: emp.password || 'Default@123',
           name: emp.name,
           phone: emp.phone,
           department: emp.department,
           position: emp.position,
           role: emp.role || 'employee',
           status: emp.status || 'active',
-          shiftTimings: emp.shiftTimings || { start: '09:30', end: '18:00' },
+          shiftTimings: emp.shiftTimings || {
+            start: '09:30',
+            end: '18:00',
+          },
           workingDays: emp.workingDays || [1, 2, 3, 4, 5],
         });
 
@@ -309,6 +321,7 @@ exports.importEmployees = async (req, res) => {
           name: newEmployee.name,
           email: newEmployee.email,
         });
+
       } catch (error) {
         results.failed.push({
           employee: emp,
@@ -317,7 +330,7 @@ exports.importEmployees = async (req, res) => {
       }
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       status: 'success',
       message: 'Employee import completed',
       data: {
@@ -327,12 +340,17 @@ exports.importEmployees = async (req, res) => {
         results,
       },
     });
+
   } catch (error) {
     console.error('Import employees error:', error);
-    res.status(500).json({
+
+    return res.status(500).json({
       status: 'error',
       message: 'Error importing employees',
-      error: process.env.NODE_ENV === 'development' ? error.message : undefined,
+      error:
+        process.env.NODE_ENV === 'development'
+          ? error.message
+          : undefined,
     });
   }
 };
@@ -1087,23 +1105,29 @@ exports.updateSystemSettings = async (req, res) => {
 // @route   POST /api/admin/create-admin
 // @access  Private/SuperAdmin
 exports.createAdmin = async (req, res) => {
-  console.log('Create admin request body:', req.body);
   try {
-    const { employeeId, email, password, name, department, position } = req.body;
+    const {
+      email,
+      password,
+      name,
+      department,
+      position,
+    } = req.body;
 
-    // Check if user already exists
-    const existingUser = await User.findOne({
-      $or: [{ employeeId }, { email }],
-    });
+    // Check duplicate email.
+    const existingUser = await User.findOne({ email });
 
     if (existingUser) {
       return res.status(400).json({
         status: 'error',
-        message: 'Employee ID or email already exists',
+        message: 'Email already exists',
       });
     }
 
-    // Create admin user
+    // Generate employee ID automatically.
+    const employeeId = await getNextEmployeeId();
+
+    // Create admin user.
     const adminUser = await User.create({
       employeeId,
       email,
@@ -1115,7 +1139,7 @@ exports.createAdmin = async (req, res) => {
       status: 'active',
     });
 
-    res.status(201).json({
+    return res.status(201).json({
       status: 'success',
       message: 'Admin user created successfully',
       data: {
@@ -1128,12 +1152,17 @@ exports.createAdmin = async (req, res) => {
         },
       },
     });
+
   } catch (error) {
     console.error('Create admin error:', error);
-    res.status(500).json({
+
+    return res.status(500).json({
       status: 'error',
       message: 'Error creating admin user',
-      error: process.env.NODE_ENV === 'development' ? error.message : undefined,
+      error:
+        process.env.NODE_ENV === 'development'
+          ? error.message
+          : undefined,
     });
   }
 };

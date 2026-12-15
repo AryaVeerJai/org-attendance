@@ -24,7 +24,7 @@ const DashboardHome = () => {
   const fetchStats = async () => {
     try {
       const token = localStorage.getItem("token");
-      const userData = JSON.parse(localStorage.getItem("userDataWattn"))
+      const userData = JSON.parse(localStorage.getItem("userData"))
       // console.log("User Data from localStorage:", userData);
       const role = userData?.role || "employee"
 

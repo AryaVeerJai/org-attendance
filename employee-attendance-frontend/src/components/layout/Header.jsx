@@ -5,13 +5,13 @@ const Header = () => {
 
   const logout = () => {
     localStorage.removeItem("token");
-    localStorage.removeItem("userDataWattn");
+    localStorage.removeItem("userData");
     navigate("/");
   };
 
   return (
     <header className="header">
-      <span>Wattn Attendance Management System</span>
+      <span>Attendance Management System</span>
       <button onClick={logout}>Logout</button>
     </header>
   );

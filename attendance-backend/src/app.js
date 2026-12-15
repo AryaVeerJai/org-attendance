@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const path = require("path");
 const helmet = require('helmet');
 const morgan = require('morgan');
 const rateLimit = require('express-rate-limit');
@@ -15,6 +16,7 @@ const locationRoutes = require('./routes/location.routes');
 const employeeRoutes = require('./routes/employee.routes');
 const adminRoutes = require('./routes/admin.routes');
 const notificationRoutes = require('./routes/notification.routes');
+const setupRoutes = require("./routes/setup.routes");
 
 const leaveRoutes = require('./routes/leave.routes');
 
@@ -81,7 +83,16 @@ if (process.env.NODE_ENV === 'development') {
 }
 
 // Static files
-app.use('/uploads', express.static('uploads'));
+app.use(
+  "/uploads",
+  express.static(
+    path.resolve(__dirname, "../uploads"),
+    {
+      dotfiles: "deny",
+      index: false,
+    }
+  )
+);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
@@ -99,6 +110,7 @@ console.log({
   locationRoutes: typeof locationRoutes,
   employeeRoutes: typeof employeeRoutes,
   adminRoutes: typeof adminRoutes,
+  setupRoutes: typeof setupRoutes,
 });
 
 // API routes
@@ -109,6 +121,8 @@ app.use('/api/employee', employeeRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/leave', leaveRoutes);
+app.use('/api/setup', setupRoutes);
+
 
 // 404 handler
 app.all('*', (req, res, next) => {

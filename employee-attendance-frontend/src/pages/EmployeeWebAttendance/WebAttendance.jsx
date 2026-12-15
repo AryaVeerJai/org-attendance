@@ -16,7 +16,7 @@ const WebAttendance = () => {
   const [locationError, setLocationError] = useState("");
   const [clockOutNote, setClockOutNote] = useState("");
 
-  const userData = JSON.parse(localStorage.getItem("userDataWattn"));
+  const userData = JSON.parse(localStorage.getItem("userData"));
 
   /* ---------------- Status ---------------- */
 
@@ -215,7 +215,7 @@ const WebAttendance = () => {
 
   return (
     <div style={{paddingBottom: "10px"}} className="wa-page">
-      <h4 className="wa-title">Wattn Attendance Tracking</h4>
+      <h4 className="wa-title">Attendance Tracking</h4>
 
       <div className="wa-header">
         <p className="wa-welcome">

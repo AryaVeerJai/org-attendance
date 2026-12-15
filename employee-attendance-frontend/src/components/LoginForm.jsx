@@ -22,7 +22,7 @@ const LoginForm = () => {
       // Save token (JWT)
       localStorage.setItem("token", response.token);
       // console.log("Login successful, user data:", response)
-      localStorage.setItem("userDataWattn", JSON.stringify(response?.data?.user));
+      localStorage.setItem("userData", JSON.stringify(response?.data?.user));
 
       // Redirect to dashboard
       navigate("/dashboard");
@@ -38,8 +38,8 @@ const LoginForm = () => {
       <img
         style={{margin: "auto", padding: "10px", backgroundColor: "white"}}
         src="https://wattnengineering.com/assets/wattn_logo_main_final.webp"
-        alt="wattn logo"
-        className="wattn-logo"
+        alt="app-logo"
+        className="app-logo"
         width={"50%"}
        />
       <h2 style={{margin:"20px"}}>Admin Login</h2>

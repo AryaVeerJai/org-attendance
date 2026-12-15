@@ -33,7 +33,7 @@ export default function HistoryScreen() {
   }, [selectedFilter, attendanceHistory]);
 
   const loadUserData = async () => {
-    const data = localStorage.getItem("userDataWattn");
+    const data = localStorage.getItem("userData");
     if (data) setUserData(JSON.parse(data));
   };
 

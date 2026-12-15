@@ -9,7 +9,7 @@ const userSchema = new mongoose.Schema(
       required: [true, 'Employee ID is required'],
       unique: true,
       trim: true,
-      uppercase: true,
+      // uppercase: true,
     },
     email: {
       type: String,
@@ -149,8 +149,8 @@ const userSchema = new mongoose.Schema(
 );
 
 // Indexes
-userSchema.index({ employeeId: 1 });
-userSchema.index({ email: 1 });
+// userSchema.index({ employeeId: 1 });
+// userSchema.index({ email: 1 });
 userSchema.index({ department: 1 });
 userSchema.index({ status: 1 });
 userSchema.index({ 'devices.deviceId': 1 });

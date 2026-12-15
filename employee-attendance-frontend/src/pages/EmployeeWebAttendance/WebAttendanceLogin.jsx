@@ -15,7 +15,7 @@ const WebAttendanceLogin = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const userData = JSON.parse(localStorage.getItem("userDataWattn"));
+    const userData = JSON.parse(localStorage.getItem("userData"));
     if (userData) {
       console.warn("Employee already logged in, redirecting to web attendance page");
       navigate("/web-attendance");
@@ -75,7 +75,7 @@ const WebAttendanceLogin = () => {
       });
 
       localStorage.setItem("token", response?.token);
-      localStorage.setItem("userDataWattn", JSON.stringify(response?.data?.user));
+      localStorage.setItem("userData", JSON.stringify(response?.data?.user));
       navigate("/web-attendance");
     } catch (err) {
       console.error("Login error:", err);
@@ -91,8 +91,8 @@ const WebAttendanceLogin = () => {
         <img
           style={{margin: "auto", padding: "10px", backgroundColor: "white"}}
           src="https://wattnengineering.com/assets/wattn_logo_main_final.webp"
-          alt="wattn logo"
-          className="wattn-logo"
+          alt="app-logo"
+          className="app-logo"
           width={"50%"}
          />
         <h2 style={{margin: "20px"}} className="login-title">Web Attendance Login</h2>

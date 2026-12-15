@@ -3,6 +3,7 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User.model');
 const constants = require('../config/constants');
 const { sendEmail } = require('../services/notification.service');
+const { getNextEmployeeId } = require('../services/employeeId.service');
 
 // Generate JWT token
 const signToken = (id) => {
@@ -41,10 +42,8 @@ const createSendToken = (user, statusCode, res) => {
 // @route   POST /api/auth/register
 // @access  Private/Admin
 exports.register = async (req, res) => {
-  console.log('Register request body:', req.body);
   try {
     const {
-      employeeId,
       email,
       password,
       name,
@@ -56,19 +55,20 @@ exports.register = async (req, res) => {
       workingDays,
     } = req.body;
 
-    // Check if user already exists
-    const existingUser = await User.findOne({
-      $or: [{ employeeId }, { email }],
-    });
+    // Check whether email already exists.
+    const existingUser = await User.findOne({ email });
 
     if (existingUser) {
       return res.status(400).json({
         status: 'error',
-        message: 'Employee ID or email already exists.',
+        message: 'Email already exists.',
       });
     }
 
-    // Create new user
+    // Generate employee ID automatically.
+    const employeeId = await getNextEmployeeId();
+
+    // Create new employee.
     const newUser = await User.create({
       employeeId,
       email,
@@ -78,12 +78,15 @@ exports.register = async (req, res) => {
       department,
       position,
       role: role || 'employee',
-      shiftTimings: shiftTimings || { start: '09:30', end: '18:00' },
+      shiftTimings: shiftTimings || {
+        start: '09:30',
+        end: '18:00',
+      },
       workingDays: workingDays || [1, 2, 3, 4, 5],
       status: 'active',
     });
 
-    // Send welcome email
+    // Send welcome email.
     await sendEmail({
       email: newUser.email,
       subject: 'Welcome to Attendance System',
@@ -96,7 +99,7 @@ exports.register = async (req, res) => {
       },
     });
 
-    res.status(201).json({
+    return res.status(201).json({
       status: 'success',
       message: 'Employee registered successfully',
       data: {
@@ -111,12 +114,17 @@ exports.register = async (req, res) => {
         },
       },
     });
+
   } catch (error) {
     console.error('Registration error:', error);
-    res.status(500).json({
+
+    return res.status(500).json({
       status: 'error',
       message: 'Error registering employee',
-      error: process.env.NODE_ENV === 'development' ? error.message : undefined,
+      error:
+        process.env.NODE_ENV === 'development'
+          ? error.message
+          : undefined,
     });
   }
 };
@@ -456,3 +464,5 @@ exports.validateDevice = async (req, res) => {
     });
   }
 };
+
+exports.createSendToken = createSendToken;
