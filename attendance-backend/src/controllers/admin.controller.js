@@ -307,7 +307,8 @@ exports.importEmployees = async (req, res) => {
           phone: emp.phone,
           department: emp.department,
           position: emp.position,
-          role: emp.role || 'employee',
+          // imported accounts cannot make themselves admins
+          role: emp.role === 'manager' ? 'manager' : 'employee',
           status: emp.status || 'active',
           shiftTimings: emp.shiftTimings || {
             start: '09:30',

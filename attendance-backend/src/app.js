@@ -30,7 +30,17 @@ const app = express();
 app.set('trust proxy', 1);
 
 // Security middleware
-app.use(helmet());
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      'img-src': ["'self'", 'data:', 'blob:', 'https:'], // logos and map tiles
+      'frame-src': ["'self'", 'https:'],                  // Google Maps frames
+      'upgrade-insecure-requests': null,                  // local testing is HTTP
+    },
+  },
+  // OpenStreetMap tiles need a referrer
+  referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+}));
 
 // CORS configuration
 // const corsOptions = {
@@ -123,6 +133,12 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/leave', leaveRoutes);
 app.use('/api/setup', setupRoutes);
 
+
+// The built website (see Dockerfile)
+const webRoot = path.resolve(__dirname, "../public");
+app.use(express.static(webRoot));
+app.get(/^(?!\/(api|uploads)(\/|$)).*/, (req, res, next) =>
+  res.sendFile(path.join(webRoot, "index.html"), (err) => err && next()));
 
 // 404 handler
 app.all('*', (req, res, next) => {

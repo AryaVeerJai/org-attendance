@@ -1,6 +1,6 @@
 module.exports = {
   // JWT Configuration
-  JWT_SECRET: process.env.JWT_SECRET || 'your-secret-key-change-in-production',
+  JWT_SECRET: process.env.JWT_SECRET,
   JWT_EXPIRES_IN: '30d',
   JWT_COOKIE_EXPIRES_IN: 30,
 

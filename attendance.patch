@@ -1,0 +1,351 @@
+diff --git a/.dockerignore b/.dockerignore
+new file mode 100644
+index 0000000..0310f95
+--- /dev/null
++++ b/.dockerignore
+@@ -0,0 +1,7 @@
++**/node_modules
++**/.env
++**/.env.*
++.git
++attendance-backend/uploads
++employee-attendance-frontend/Build
++**/*.log
+diff --git a/Dockerfile b/Dockerfile
+new file mode 100644
+index 0000000..10298e6
+--- /dev/null
++++ b/Dockerfile
+@@ -0,0 +1,19 @@
++FROM node:22-alpine AS web
++WORKDIR /web
++COPY employee-attendance-frontend/package*.json ./
++RUN npm ci
++COPY employee-attendance-frontend .
++RUN VITE_API_URL=/ npx vite build --outDir dist
++
++FROM node:22-alpine
++WORKDIR /app
++COPY attendance-backend/package*.json ./
++RUN npm ci --omit=dev
++COPY attendance-backend .
++COPY --from=web /web/dist ./public
++RUN mkdir -p uploads/organisation && chown -R node:node /app
++ENV NODE_ENV=production PORT=5000
++LABEL tenant.data-dir=/app/uploads
++USER node
++EXPOSE 5000
++CMD ["node", "server.js"]
+diff --git a/attendance-backend/server.js b/attendance-backend/server.js
+index 67f3cc7..fa169aa 100644
+--- a/attendance-backend/server.js
++++ b/attendance-backend/server.js
+@@ -1,6 +1,8 @@
+ 
+ require("dotenv").config();
+ 
++if (!process.env.JWT_SECRET) throw new Error("JWT_SECRET is required");
++
+ const http = require("http");
+ const app = require("./src/app");
+ const socketService = require("./src/services/socket.service");
+@@ -16,6 +18,7 @@ async function startServer() {
+   try {
+     // Wait for MongoDB before accepting requests
+     await connectDB();
++    await require("./src/tenant/attendanceTenant")();
+ 
+     // Start background jobs after database connection
+     require("./src/jobs/Autoclockout.job").start();
+diff --git a/attendance-backend/src/app.js b/attendance-backend/src/app.js
+index 3e96c39..99fc7cc 100644
+--- a/attendance-backend/src/app.js
++++ b/attendance-backend/src/app.js
+@@ -30,7 +30,17 @@ const app = express();
+ app.set('trust proxy', 1);
+ 
+ // Security middleware
+-app.use(helmet());
++app.use(helmet({
++  contentSecurityPolicy: {
++    directives: {
++      'img-src': ["'self'", 'data:', 'blob:', 'https:'], // logos and map tiles
++      'frame-src': ["'self'", 'https:'],                  // Google Maps frames
++      'upgrade-insecure-requests': null,                  // local testing is HTTP
++    },
++  },
++  // OpenStreetMap tiles need a referrer
++  referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
++}));
+ 
+ // CORS configuration
+ // const corsOptions = {
+@@ -124,6 +134,12 @@ app.use('/api/leave', leaveRoutes);
+ app.use('/api/setup', setupRoutes);
+ 
+ 
++// The built website (see Dockerfile)
++const webRoot = path.resolve(__dirname, "../public");
++app.use(express.static(webRoot));
++app.get(/^(?!\/(api|uploads)(\/|$)).*/, (req, res, next) =>
++  res.sendFile(path.join(webRoot, "index.html"), (err) => err && next()));
++
+ // 404 handler
+ app.all('*', (req, res, next) => {
+   res.status(404).json({
+diff --git a/attendance-backend/src/config/constants.js b/attendance-backend/src/config/constants.js
+index 8f25293..cf29de9 100644
+--- a/attendance-backend/src/config/constants.js
++++ b/attendance-backend/src/config/constants.js
+@@ -1,6 +1,6 @@
+ module.exports = {
+   // JWT Configuration
+-  JWT_SECRET: process.env.JWT_SECRET || 'your-secret-key-change-in-production',
++  JWT_SECRET: process.env.JWT_SECRET,
+   JWT_EXPIRES_IN: '30d',
+   JWT_COOKIE_EXPIRES_IN: 30,
+ 
+diff --git a/attendance-backend/src/config/database.js b/attendance-backend/src/config/database.js
+index 4aa421b..12a4293 100644
+--- a/attendance-backend/src/config/database.js
++++ b/attendance-backend/src/config/database.js
+@@ -12,7 +12,7 @@ const logger = winston.createLogger({
+ 
+ const connectDB = async () => {
+   try {
+-    const conn = await mongoose.connect(process.env.MONGODB_URI, {
++    const conn = await mongoose.connect(process.env.MONGO_URI || process.env.MONGODB_URI, {
+       useNewUrlParser: true,
+       useUnifiedTopology: true,
+       serverSelectionTimeoutMS: 5000,
+diff --git a/attendance-backend/src/controllers/admin.controller.js b/attendance-backend/src/controllers/admin.controller.js
+index 9cbfa0a..2cbd5be 100644
+--- a/attendance-backend/src/controllers/admin.controller.js
++++ b/attendance-backend/src/controllers/admin.controller.js
+@@ -307,7 +307,8 @@ exports.importEmployees = async (req, res) => {
+           phone: emp.phone,
+           department: emp.department,
+           position: emp.position,
+-          role: emp.role || 'employee',
++          // imported accounts cannot make themselves admins
++          role: emp.role === 'manager' ? 'manager' : 'employee',
+           status: emp.status || 'active',
+           shiftTimings: emp.shiftTimings || {
+             start: '09:30',
+diff --git a/attendance-backend/src/controllers/auth.controller.js b/attendance-backend/src/controllers/auth.controller.js
+index 5e0c00c..fb67bd5 100644
+--- a/attendance-backend/src/controllers/auth.controller.js
++++ b/attendance-backend/src/controllers/auth.controller.js
+@@ -55,6 +55,11 @@ exports.register = async (req, res) => {
+       workingDays,
+     } = req.body;
+ 
++    // Only a super admin may create admin accounts
++    if (['admin', 'super_admin'].includes(role) && req.user.role !== 'super_admin') {
++      return res.status(403).json({ status: 'error', message: 'Only a super admin can create admins.' });
++    }
++
+     // Check whether email already exists.
+     const existingUser = await User.findOne({ email });
+ 
+diff --git a/attendance-backend/src/controllers/employee.controller.js b/attendance-backend/src/controllers/employee.controller.js
+index 0d223f3..6f5253d 100644
+--- a/attendance-backend/src/controllers/employee.controller.js
++++ b/attendance-backend/src/controllers/employee.controller.js
+@@ -321,7 +321,7 @@ exports.getEmployeeById = async (req, res) => {
+ exports.updateEmployee = async (req, res) => {
+   try {
+     const { id } = req.params;
+-    const updateData = req.body;
++    let updateData = req.body;
+     const userRole = req.user.role;
+ 
+     // Build query based on role
+diff --git a/attendance-backend/src/routes/admin.routes.js b/attendance-backend/src/routes/admin.routes.js
+index 13ef1c2..c002959 100644
+--- a/attendance-backend/src/routes/admin.routes.js
++++ b/attendance-backend/src/routes/admin.routes.js
+@@ -2,6 +2,7 @@ const express = require('express');
+ const router = express.Router();
+ const adminController = require('../controllers/admin.controller');
+ const authMiddleware = require('../middleware/auth.middleware');
++const { oneSeat, importSeats } = require('../tenant/seats');
+ 
+ // Protect all routes and restrict to admin/super_admin
+ router.use(authMiddleware.protect);
+@@ -12,7 +13,7 @@ router.get('/dashboard/stats', adminController.getDashboardStats);
+ 
+ // Employee management
+ router.get('/employees/search', adminController.searchEmployees);
+-router.post('/employees/import', adminController.importEmployees);
++router.post('/employees/import', importSeats, adminController.importEmployees);
+ router.get('/employees/export', adminController.exportEmployees);
+ 
+ // Attendance reports
+@@ -40,7 +41,7 @@ router.post('/attendance/bulk-update', adminController.bulkUpdateAttendance);
+ // Super admin only routes
+ router.use(authMiddleware.restrictTo('super_admin'));
+ 
+-router.post('/create-admin', adminController.createAdmin);
++router.post('/create-admin', oneSeat, adminController.createAdmin);
+ // router.get('/all-settings', adminController.getAllSettings);
+ router.delete('/purge-old-data', adminController.purgeOldData);
+ 
+diff --git a/attendance-backend/src/routes/auth.routes.js b/attendance-backend/src/routes/auth.routes.js
+index b199bde..f83f349 100644
+--- a/attendance-backend/src/routes/auth.routes.js
++++ b/attendance-backend/src/routes/auth.routes.js
+@@ -2,6 +2,7 @@ const express = require('express');
+ const router = express.Router();
+ const authController = require('../controllers/auth.controller');
+ const authMiddleware = require('../middleware/auth.middleware');
++const { oneSeat } = require('../tenant/seats');
+ 
+ // Public routes
+ router.post('/login', authController.login);
+@@ -20,6 +21,6 @@ router.post('/refresh-token', authController.refreshToken);
+ 
+ // Admin only routes
+ router.use(authMiddleware.restrictTo('admin', 'super_admin'));
+-router.post('/register', authController.register);
++router.post('/register', oneSeat, authController.register);
+ 
+ module.exports = router;
+\ No newline at end of file
+diff --git a/attendance-backend/src/routes/employee.routes.js b/attendance-backend/src/routes/employee.routes.js
+index 3ad05f3..2f99c97 100644
+--- a/attendance-backend/src/routes/employee.routes.js
++++ b/attendance-backend/src/routes/employee.routes.js
+@@ -2,6 +2,7 @@ const express = require('express');
+ const router = express.Router();
+ const employeeController = require('../controllers/employee.controller');
+ const authMiddleware = require('../middleware/auth.middleware');
++const { reactivationSeat } = require('../tenant/seats');
+ 
+ // Protect all routes
+ router.use(authMiddleware.protect);
+@@ -22,8 +23,8 @@ router.use(authMiddleware.isManagerOrAdmin);
+ 
+ router.get('/', employeeController.getAllEmployees);
+ router.get('/:id', employeeController.getEmployeeById);
+-router.patch('/:id/update', employeeController.updateEmployee);
+-router.patch('/:id/status', employeeController.updateEmployeeStatus);
++router.patch('/:id/update', reactivationSeat, employeeController.updateEmployee);
++router.patch('/:id/status', reactivationSeat, employeeController.updateEmployeeStatus);
+ router.delete('/:id', 
+   authMiddleware.restrictTo('admin', 'super_admin'),
+   employeeController.deleteEmployee
+diff --git a/attendance-backend/src/tenant/attendanceTenant.js b/attendance-backend/src/tenant/attendanceTenant.js
+new file mode 100644
+index 0000000..3f89f2f
+--- /dev/null
++++ b/attendance-backend/src/tenant/attendanceTenant.js
+@@ -0,0 +1,35 @@
++const User = require('../models/User.model');
++const Organisation = require('../models/Organisation.model');
++const Counter = require('../models/Counter.model');
++const { startTenantSync } = require('./tenant');
++
++async function createOrUpdate(admin, passwordChanged, settings) {
++  await Organisation.updateOne(
++    { installationKey: 'primary' },
++    {
++      $set: { name: settings.name, ...(settings.logoUrl && { logo: settings.logoUrl }) },
++      $setOnInsert: { email: admin.email, timezone: 'Asia/Kolkata' },
++    },
++    { upsert: true },
++  );
++  await Counter.updateOne({ _id: 'employeeId' }, { $setOnInsert: { seq: 1, prefix: '' } }, { upsert: true });
++
++  const email = admin.email.toLowerCase();
++  if (!(await User.collection.findOne({ email }))) {
++    // insertOne keeps the already hashed password (no save hooks)
++    const doc = new User({
++      employeeId: '1', name: admin.name, email, password: admin.passwordHash,
++      department: 'Administration', position: 'Administrator',
++      role: 'super_admin', status: 'active',
++    });
++    await doc.validate();
++    await User.collection.insertOne(doc.toObject());
++  } else if (passwordChanged) {
++    await User.collection.updateOne({ email }, { $set: { password: admin.passwordHash, passwordChangedAt: new Date() } });
++  }
++}
++
++module.exports = async () => {
++  await Promise.all([User.init(), Organisation.init(), Counter.init()]);
++  await startTenantSync(createOrUpdate);
++};
+diff --git a/attendance-backend/src/tenant/seats.js b/attendance-backend/src/tenant/seats.js
+new file mode 100644
+index 0000000..6bae375
+--- /dev/null
++++ b/attendance-backend/src/tenant/seats.js
+@@ -0,0 +1,17 @@
++const User = require('../models/User.model');
++const { seatLimit } = require('./tenant');
++
++// Counted on the collection so that model query filters cannot hide anyone
++const activeUsers = () => User.collection.countDocuments({ status: 'active', active: { $ne: false } });
++
++exports.oneSeat = seatLimit(activeUsers);
++exports.importSeats = seatLimit(activeUsers, (req) => (Array.isArray(req.body.employees) ? req.body.employees.length : 0));
++const reactivate = seatLimit(activeUsers);
++exports.reactivationSeat = async (req, res, next) => {
++  try {
++    if (req.body.status !== 'active' && req.body.active !== true) return next();
++    const user = await User.collection.findOne({ _id: new User.base.Types.ObjectId(req.params.id) });
++    if (!user || (user.status === 'active' && user.active !== false)) return next();
++    return reactivate(req, res, next);
++  } catch (error) { next(error); }
++};
+diff --git a/attendance-backend/src/tenant/tenant.js b/attendance-backend/src/tenant/tenant.js
+new file mode 100644
+index 0000000..76532a3
+--- /dev/null
++++ b/attendance-backend/src/tenant/tenant.js
+@@ -0,0 +1,44 @@
++// Connects this app to the Organisation Management panel, which writes the
++// "tenant_settings" collection in this organisation's database.
++const mongoose = require('mongoose');
++
++const collection = () => mongoose.connection.db.collection('tenant_settings');
++const settings = () => collection().findOne({ _id: 'global' });
++
++// createOrUpdate(admin, passwordChanged, settings) is specific to each app
++async function syncOnce(createOrUpdate) {
++  const [global, admin, applied] = await Promise.all(
++    ['global', 'admin', 'applied'].map((id) => collection().findOne({ _id: id })));
++  if (!global || !admin) return; // running without the management panel
++  const passwordChanged = Boolean(applied) && applied.passwordHash !== admin.passwordHash;
++  await createOrUpdate(admin, passwordChanged, global);
++  await collection().updateOne({ _id: 'applied' }, { $set: { passwordHash: admin.passwordHash } }, { upsert: true });
++}
++
++async function startTenantSync(createOrUpdate) {
++  await mongoose.connection.asPromise();
++  await syncOnce(createOrUpdate);
++  setInterval(() => syncOnce(createOrUpdate).catch((e) => console.error('Tenant sync failed:', e.message)), 30000).unref();
++}
++
++// Stops more users being added than the panel allows. One request at a time,
++// so two requests cannot both take the last place.
++let queue = Promise.resolve();
++const seatLimit = (countUsers, needed = () => 1) => async (req, res, next) => {
++  const previous = queue;
++  let release;
++  queue = new Promise((resolve) => { release = resolve; });
++  await previous;
++  if (res.destroyed) return release();
++  res.once('close', release);
++  try {
++    const s = await settings();
++    const extra = needed(req);
++    if (extra && s?.maxUsers && (await countUsers()) + extra > s.maxUsers) {
++      return res.status(403).json({ status: 'error', success: false, message: `User limit of ${s.maxUsers} reached` });
++    }
++    next();
++  } catch (error) { next(error); }
++};
++
++module.exports = { startTenantSync, seatLimit };

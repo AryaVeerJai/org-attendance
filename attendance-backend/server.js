@@ -1,6 +1,8 @@
 
 require("dotenv").config();
 
+if (!process.env.JWT_SECRET) throw new Error("JWT_SECRET is required");
+
 const http = require("http");
 const app = require("./src/app");
 const socketService = require("./src/services/socket.service");
@@ -16,6 +18,7 @@ async function startServer() {
   try {
     // Wait for MongoDB before accepting requests
     await connectDB();
+    await require("./src/tenant/attendanceTenant")();
 
     // Start background jobs after database connection
     require("./src/jobs/Autoclockout.job").start();

@@ -55,6 +55,11 @@ exports.register = async (req, res) => {
       workingDays,
     } = req.body;
 
+    // Only a super admin may create admin accounts
+    if (['admin', 'super_admin'].includes(role) && req.user.role !== 'super_admin') {
+      return res.status(403).json({ status: 'error', message: 'Only a super admin can create admins.' });
+    }
+
     // Check whether email already exists.
     const existingUser = await User.findOne({ email });
 

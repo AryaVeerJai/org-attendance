@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const adminController = require('../controllers/admin.controller');
 const authMiddleware = require('../middleware/auth.middleware');
+const { oneSeat, importSeats } = require('../tenant/seats');
 
 // Protect all routes and restrict to admin/super_admin
 router.use(authMiddleware.protect);
@@ -12,7 +13,7 @@ router.get('/dashboard/stats', adminController.getDashboardStats);
 
 // Employee management
 router.get('/employees/search', adminController.searchEmployees);
-router.post('/employees/import', adminController.importEmployees);
+router.post('/employees/import', importSeats, adminController.importEmployees);
 router.get('/employees/export', adminController.exportEmployees);
 
 // Attendance reports
@@ -40,7 +41,7 @@ router.post('/attendance/bulk-update', adminController.bulkUpdateAttendance);
 // Super admin only routes
 router.use(authMiddleware.restrictTo('super_admin'));
 
-router.post('/create-admin', adminController.createAdmin);
+router.post('/create-admin', oneSeat, adminController.createAdmin);
 // router.get('/all-settings', adminController.getAllSettings);
 router.delete('/purge-old-data', adminController.purgeOldData);
 

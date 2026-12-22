@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/auth.controller');
 const authMiddleware = require('../middleware/auth.middleware');
+const { oneSeat } = require('../tenant/seats');
 
 // Public routes
 router.post('/login', authController.login);
@@ -20,6 +21,6 @@ router.post('/refresh-token', authController.refreshToken);
 
 // Admin only routes
 router.use(authMiddleware.restrictTo('admin', 'super_admin'));
-router.post('/register', authController.register);
+router.post('/register', oneSeat, authController.register);
 
 module.exports = router;
