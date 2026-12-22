@@ -1,3 +1,4 @@
+const { isBlocked } = require('../tenant/tenant');
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User.model');
@@ -160,6 +161,10 @@ exports.login = async (req, res) => {
         status: 'error',
         message: 'Incorrect email or password.',
       });
+    }
+
+    if (await isBlocked(user._id)) {
+      return res.status(403).json({ status: 'error', message: 'Your account has been deactivated. Please contact administrator.' });
     }
 
     // 3) Check if user is active

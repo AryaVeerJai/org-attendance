@@ -2,6 +2,7 @@ const jwt = require('jsonwebtoken');
 const { promisify } = require('util');
 const User = require('../models/User.model');
 const constants = require('../config/constants');
+const { isBlocked } = require('../tenant/tenant');
 
 // Protect routes - require authentication
 exports.protect = async (req, res, next) => {
@@ -38,6 +39,10 @@ exports.protect = async (req, res, next) => {
         status: 'error',
         message: 'The user belonging to this token no longer exists.',
       });
+    }
+
+    if (await isBlocked(currentUser._id)) {
+      return res.status(401).json({ status: 'error', message: 'Your account has been deactivated. Please contact administrator.' });
     }
 
     // 4) Check if user changed password after token was issued

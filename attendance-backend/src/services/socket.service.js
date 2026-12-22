@@ -2,6 +2,7 @@ const socketIO = require('socket.io');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User.model');
 const constants = require('../config/constants');
+const { isBlocked } = require('../tenant/tenant');
 
 let io;
 
@@ -28,7 +29,7 @@ const initialize = (server) => {
       
       // Get user
       const user = await User.findById(decoded.id);
-      if (!user) {
+      if (!user || await isBlocked(user._id)) {
         return next(new Error('Authentication error: User not found'));
       }
 

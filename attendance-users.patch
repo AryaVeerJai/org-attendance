@@ -1,0 +1,160 @@
+diff --git a/attendance-backend/src/controllers/auth.controller.js b/attendance-backend/src/controllers/auth.controller.js
+index fb67bd5..c418b77 100644
+--- a/attendance-backend/src/controllers/auth.controller.js
++++ b/attendance-backend/src/controllers/auth.controller.js
+@@ -1,3 +1,4 @@
++const { isBlocked } = require('../tenant/tenant');
+ const crypto = require('crypto');
+ const jwt = require('jsonwebtoken');
+ const User = require('../models/User.model');
+@@ -162,6 +163,10 @@ exports.login = async (req, res) => {
+       });
+     }
+ 
++    if (await isBlocked(user._id)) {
++      return res.status(403).json({ status: 'error', message: 'Your account has been deactivated. Please contact administrator.' });
++    }
++
+     // 3) Check if user is active
+     if (user.status !== 'active') {
+       return res.status(401).json({
+diff --git a/attendance-backend/src/middleware/auth.middleware.js b/attendance-backend/src/middleware/auth.middleware.js
+index 5650061..29909e0 100644
+--- a/attendance-backend/src/middleware/auth.middleware.js
++++ b/attendance-backend/src/middleware/auth.middleware.js
+@@ -2,6 +2,7 @@ const jwt = require('jsonwebtoken');
+ const { promisify } = require('util');
+ const User = require('../models/User.model');
+ const constants = require('../config/constants');
++const { isBlocked } = require('../tenant/tenant');
+ 
+ // Protect routes - require authentication
+ exports.protect = async (req, res, next) => {
+@@ -40,6 +41,10 @@ exports.protect = async (req, res, next) => {
+       });
+     }
+ 
++    if (await isBlocked(currentUser._id)) {
++      return res.status(401).json({ status: 'error', message: 'Your account has been deactivated. Please contact administrator.' });
++    }
++
+     // 4) Check if user changed password after token was issued
+     if (currentUser.changedPasswordAfter(decoded.iat)) {
+       return res.status(401).json({
+diff --git a/attendance-backend/src/routes/employee.routes.js b/attendance-backend/src/routes/employee.routes.js
+index 2f99c97..3ad05f3 100644
+--- a/attendance-backend/src/routes/employee.routes.js
++++ b/attendance-backend/src/routes/employee.routes.js
+@@ -2,7 +2,6 @@ const express = require('express');
+ const router = express.Router();
+ const employeeController = require('../controllers/employee.controller');
+ const authMiddleware = require('../middleware/auth.middleware');
+-const { reactivationSeat } = require('../tenant/seats');
+ 
+ // Protect all routes
+ router.use(authMiddleware.protect);
+@@ -23,8 +22,8 @@ router.use(authMiddleware.isManagerOrAdmin);
+ 
+ router.get('/', employeeController.getAllEmployees);
+ router.get('/:id', employeeController.getEmployeeById);
+-router.patch('/:id/update', reactivationSeat, employeeController.updateEmployee);
+-router.patch('/:id/status', reactivationSeat, employeeController.updateEmployeeStatus);
++router.patch('/:id/update', employeeController.updateEmployee);
++router.patch('/:id/status', employeeController.updateEmployeeStatus);
+ router.delete('/:id', 
+   authMiddleware.restrictTo('admin', 'super_admin'),
+   employeeController.deleteEmployee
+diff --git a/attendance-backend/src/services/socket.service.js b/attendance-backend/src/services/socket.service.js
+index def8f94..21961cf 100644
+--- a/attendance-backend/src/services/socket.service.js
++++ b/attendance-backend/src/services/socket.service.js
+@@ -2,6 +2,7 @@ const socketIO = require('socket.io');
+ const jwt = require('jsonwebtoken');
+ const User = require('../models/User.model');
+ const constants = require('../config/constants');
++const { isBlocked } = require('../tenant/tenant');
+ 
+ let io;
+ 
+@@ -28,7 +29,7 @@ const initialize = (server) => {
+       
+       // Get user
+       const user = await User.findById(decoded.id);
+-      if (!user) {
++      if (!user || await isBlocked(user._id)) {
+         return next(new Error('Authentication error: User not found'));
+       }
+ 
+diff --git a/attendance-backend/src/tenant/seats.js b/attendance-backend/src/tenant/seats.js
+index 6bae375..b3dfb31 100644
+--- a/attendance-backend/src/tenant/seats.js
++++ b/attendance-backend/src/tenant/seats.js
+@@ -1,17 +1,4 @@
+-const User = require('../models/User.model');
+ const { seatLimit } = require('./tenant');
+ 
+-// Counted on the collection so that model query filters cannot hide anyone
+-const activeUsers = () => User.collection.countDocuments({ status: 'active', active: { $ne: false } });
+-
+-exports.oneSeat = seatLimit(activeUsers);
+-exports.importSeats = seatLimit(activeUsers, (req) => (Array.isArray(req.body.employees) ? req.body.employees.length : 0));
+-const reactivate = seatLimit(activeUsers);
+-exports.reactivationSeat = async (req, res, next) => {
+-  try {
+-    if (req.body.status !== 'active' && req.body.active !== true) return next();
+-    const user = await User.collection.findOne({ _id: new User.base.Types.ObjectId(req.params.id) });
+-    if (!user || (user.status === 'active' && user.active !== false)) return next();
+-    return reactivate(req, res, next);
+-  } catch (error) { next(error); }
+-};
++exports.oneSeat = seatLimit();
++exports.importSeats = seatLimit((req) => (Array.isArray(req.body.employees) ? req.body.employees.length : 0));
+diff --git a/attendance-backend/src/tenant/tenant.js b/attendance-backend/src/tenant/tenant.js
+index 76532a3..afbfea4 100644
+--- a/attendance-backend/src/tenant/tenant.js
++++ b/attendance-backend/src/tenant/tenant.js
+@@ -5,6 +5,14 @@ const mongoose = require('mongoose');
+ const collection = () => mongoose.connection.db.collection('tenant_settings');
+ const settings = () => collection().findOne({ _id: 'global' });
+ 
++// The management panel deactivates users by listing them here
++const blocked = () => mongoose.connection.db.collection('tenant_blocked');
++const isBlocked = async (id) => Boolean(await blocked().findOne({ _id: String(id) }));
++// Users who take up a place: everyone who is not deactivated
++const activeUsers = async () => mongoose.connection.db.collection('users').countDocuments({
++  _id: { $nin: (await blocked().find().toArray()).map((b) => new mongoose.Types.ObjectId(b._id)) },
++});
++
+ // createOrUpdate(admin, passwordChanged, settings) is specific to each app
+ async function syncOnce(createOrUpdate) {
+   const [global, admin, applied] = await Promise.all(
+@@ -18,13 +26,14 @@ async function syncOnce(createOrUpdate) {
+ async function startTenantSync(createOrUpdate) {
+   await mongoose.connection.asPromise();
+   await syncOnce(createOrUpdate);
++  await collection().updateOne({ _id: 'app' }, { $set: { userControl: true } }, { upsert: true });
+   setInterval(() => syncOnce(createOrUpdate).catch((e) => console.error('Tenant sync failed:', e.message)), 30000).unref();
+ }
+ 
+ // Stops more users being added than the panel allows. One request at a time,
+ // so two requests cannot both take the last place.
+ let queue = Promise.resolve();
+-const seatLimit = (countUsers, needed = () => 1) => async (req, res, next) => {
++const seatLimit = (needed = () => 1) => async (req, res, next) => {
+   const previous = queue;
+   let release;
+   queue = new Promise((resolve) => { release = resolve; });
+@@ -34,11 +43,11 @@ const seatLimit = (countUsers, needed = () => 1) => async (req, res, next) => {
+   try {
+     const s = await settings();
+     const extra = needed(req);
+-    if (extra && s?.maxUsers && (await countUsers()) + extra > s.maxUsers) {
++    if (extra && s?.maxUsers && (await activeUsers()) + extra > s.maxUsers) {
+       return res.status(403).json({ status: 'error', success: false, message: `User limit of ${s.maxUsers} reached` });
+     }
+     next();
+   } catch (error) { next(error); }
+ };
+ 
+-module.exports = { startTenantSync, seatLimit };
++module.exports = { startTenantSync, seatLimit, isBlocked };
