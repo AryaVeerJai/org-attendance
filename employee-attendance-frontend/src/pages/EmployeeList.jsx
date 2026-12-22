@@ -22,7 +22,7 @@ const EmployeeList = () => {
         });
 
         const result = await res.json();
-        console.log("Fetched Employees:", result);
+        // console.log("Fetched Employees:", result);
 
         if (!res.ok) {
           throw new Error(result.message || "Failed to fetch employees");

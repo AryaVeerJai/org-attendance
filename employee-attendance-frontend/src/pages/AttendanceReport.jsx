@@ -250,7 +250,7 @@ const getAddressFromCoordinates = async (lat, lng) => {
               <tbody>
                 {filteredAttendance.length === 0 ? (
                   <tr>
-                    <td colSpan="9" className="empty-row">
+                    <td colSpan="10" className="empty-row">
                       <div className="empty-state-table">
                         <div className="empty-icon-table">📭</div>
                         <p>No attendance records found</p>
